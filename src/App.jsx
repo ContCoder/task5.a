@@ -1,10 +1,13 @@
 import { useState, useEffect } from 'react'
 import Blog from './components/Blog'
+import Notification from './components/Notification'
 import blogService from './services/blogs'
 
 const App = () =>
 {
   const [blogs, setBlogs] = useState([])
+  const [notification, setNotification] = useState(null)
+  const [className, setClassName] = useState('')
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [user, setUser] = useState(null)
@@ -36,11 +39,33 @@ const App = () =>
     setUsername('')
     setPassword('')
     console.log('login with', username, password)
-    const token = await blogService.login({ username, password })
-    console.log('token', token)
-    blogService.setToken(token.token)
-    setUser(token)
-    window.localStorage.setItem('user', JSON.stringify(token))
+    try
+    {
+      const token = await blogService.login({ username, password })
+      console.log('token', token)
+      blogService.setToken(token.token)
+      setUser(token)
+      window.localStorage.setItem('user', JSON.stringify(token))
+      setNotification('login successful')
+      setClassName('success')
+      setTimeout(() =>
+      {
+        setNotification(null)
+        setClassName('')
+      }, 5000)
+    }
+    catch (exception)
+    {
+      console.log('error', exception)
+      setNotification('wrong username or password')
+      setClassName('error')
+      setTimeout(() =>
+      {
+        setNotification(null)
+        setClassName('')
+      }, 5000)
+    }
+
   }
 
   const hangleLogout = () =>
@@ -68,6 +93,13 @@ const App = () =>
       const newBlogs = blogs.concat(response.data)
       console.log('blogs', newBlogs.map(b => b.id))
       setBlogs(newBlogs)
+      setNotification(`a new blog ${response.data.title} by ${response.data.author} added`)
+      setClassName('success')
+      setTimeout(() =>
+      {
+        setNotification(null)
+        setClassName('')
+      }, 5000)
     }
   }
 
@@ -123,6 +155,7 @@ const App = () =>
 
   return (
     <>
+      <Notification message={notification} className={className} />
       {!user && loginForm()}
       {user && blogsForm()}
     </>
