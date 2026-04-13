@@ -1,7 +1,9 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect} from 'react'
 import Blog from './components/Blog'
 import Notification from './components/Notification'
 import blogService from './services/blogs'
+import Togglable from './components/Togglable'
+import CreateBlogForm from './components/BlogsForm'
 
 const App = () =>
 {
@@ -11,9 +13,6 @@ const App = () =>
   const [username, setUsername] = useState('')
   const [password, setPassword] = useState('')
   const [user, setUser] = useState(null)
-  const [title, setTitle] = useState('')
-  const [author, setAuthor] = useState('')
-  const [url, setUrl] = useState('')
 
   useEffect(() =>
   {
@@ -74,18 +73,8 @@ const App = () =>
     setUser(null)
   }
 
-  const handleCreateBlog = async (event) =>
+  const handleCreateBlog = async (blog) =>
   {
-    event.preventDefault()
-    console.log('create blog')
-    setTitle('')
-    setAuthor('')
-    setUrl('')
-    const blog = {
-      title,
-      author,
-      url
-    }
     var response = await blogService.addBlog(blog)
     console.log('response', response)
     if (response.status === 201)
@@ -106,14 +95,29 @@ const App = () =>
   const blogsForm = () => (
     <div>
       <h2>{user.name} logged in</h2>
-      {createBlogForm()}
+      {/* {createBlogForm()} */}
+      <Togglable buttonLabel='create new blog'>
+        <CreateBlogForm handleCreateBlog={handleCreateBlog} />
+      </Togglable>
       <button onClick={hangleLogout}>logout</button>
       <h2>blogs</h2>
       {blogs.map(blog =>
-        <Blog key={blog.id} blog={blog} />
+        <Blog key={blog.id} blog={blog} updatelikes={updatelikes}/>
       )}
     </div>
   )
+
+  const updatelikes = async (blog) =>
+  {
+    console.log('update likes for', blog)
+    const updatedBlog = { ...blog, likes: blog.likes + 1 }
+    const response = await blogService.update(updatedBlog)
+    if (response.status === 200)
+    {
+      setBlogs(blogs.map(b => b.id === blog.id ? response.data : b))
+    }
+  }
+
 
   const loginForm = () => (
     <form onSubmit={handleLogin}>
@@ -141,17 +145,17 @@ const App = () =>
     </form>
   )
 
-  const createBlogForm = () => (
-    <div>
-      <h2>create new</h2>
-      <form onSubmit={handleCreateBlog}>
-        <input type="text" value={title} onChange={({ target }) => setTitle(target.value)} placeholder='title' />
-        <input type="text" value={author} onChange={({ target }) => setAuthor(target.value)} placeholder='author' />
-        <input type="text" value={url} onChange={({ target }) => setUrl(target.value)} placeholder='url' />
-        <button type="submit">create</button>
-      </form>
-    </div>
-  )
+  // const createBlogForm = () => (
+  //   <div>
+  //     <h2>create new</h2>
+  //     <form onSubmit={handleCreateBlog}>
+  //       <input type="text" value={title} onChange={({ target }) => setTitle(target.value)} placeholder='title' />
+  //       <input type="text" value={author} onChange={({ target }) => setAuthor(target.value)} placeholder='author' />
+  //       <input type="text" value={url} onChange={({ target }) => setUrl(target.value)} placeholder='url' />
+  //       <button type="submit">create</button>
+  //     </form>
+  //   </div>
+  // )
 
   return (
     <>

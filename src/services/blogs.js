@@ -29,4 +29,14 @@ const setToken = newToken =>
   token = `Bearer ${newToken}`
 }
 
-export default { getAll, setToken, login, addBlog }
+const update = async (blog) =>
+{
+  const { user, ...blogWithoutUser } = blog
+  const response = await axios.put(`${baseUrl}/${blog.id}`, blogWithoutUser, {
+    headers: { Authorization: token }
+  })
+  return response
+}
+
+
+export default { getAll, setToken, login, addBlog, update }
