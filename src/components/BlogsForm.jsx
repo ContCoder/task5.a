@@ -1,27 +1,27 @@
 import { useState } from 'react'
 
 const CreateBlogForm = ({ handleCreateBlog }) => {
-    
-    const [title, setTitle] = useState('')
-    const [author, setAuthor] = useState('')
-    const [url, setUrl] = useState('')
 
-    const addBlog = async (event) => {
-       
-        event.preventDefault()
-        console.log('create blog')
-        setTitle('')
-        setAuthor('')
-        setUrl('')
-        const blog = {
-            title,
-            author,
-            url
-        }
-        handleCreateBlog(blog)
+  const [title, setTitle] = useState('')
+  const [author, setAuthor] = useState('')
+  const [url, setUrl] = useState('')
+
+  const addBlog = async (event) => {
+
+    event.preventDefault()
+    console.log('create blog')
+    setTitle('')
+    setAuthor('')
+    setUrl('')
+    const blog = {
+      title,
+      author,
+      url
     }
+    handleCreateBlog(blog)
+  }
 
-    return (
+  return (
     <div>
       <h2>create new</h2>
       <form onSubmit={addBlog}>
@@ -33,4 +33,4 @@ const CreateBlogForm = ({ handleCreateBlog }) => {
     </div>
   )}
 
-  export default CreateBlogForm
+export default CreateBlogForm

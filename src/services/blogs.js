@@ -31,12 +31,21 @@ const setToken = newToken =>
 
 const update = async (blog) =>
 {
-  const { user, ...blogWithoutUser } = blog
+  const { _user, ...blogWithoutUser } = blog
   const response = await axios.put(`${baseUrl}/${blog.id}`, blogWithoutUser, {
     headers: { Authorization: token }
   })
   return response
 }
 
+const deleteBlog = async (id) =>
+{
+  const response = await axios.delete(`${baseUrl}/${id}`, {
+    headers: { Authorization: token }
+  })
+  return response
+}
 
-export default { getAll, setToken, login, addBlog, update }
+
+
+export default { getAll, setToken, login, addBlog, update, deleteBlog }

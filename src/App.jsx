@@ -1,4 +1,4 @@
-import { useState, useEffect} from 'react'
+import { useState, useEffect } from 'react'
 import Blog from './components/Blog'
 import Notification from './components/Notification'
 import blogService from './services/blogs'
@@ -92,6 +92,18 @@ const App = () =>
     }
   }
 
+  const deleteBlog = async (blog) =>
+  {
+    if (window.confirm(`Remove blog ${blog.title} by ${blog.author}?`))
+    {
+      const response = await blogService.deleteBlog(blog.id)
+      if (response.status === 204)
+      {
+        setBlogs(blogs.filter(b => b.id !== blog.id))
+      }
+    }
+  }
+
   const blogsForm = () => (
     <div>
       <h2>{user.name} logged in</h2>
@@ -101,8 +113,8 @@ const App = () =>
       </Togglable>
       <button onClick={hangleLogout}>logout</button>
       <h2>blogs</h2>
-      {blogs.map(blog =>
-        <Blog key={blog.id} blog={blog} updatelikes={updatelikes}/>
+      {blogs.sort((a, b) => b.likes - a.likes).map(blog =>
+        <Blog key={blog.id} blog={blog} updatelikes={updatelikes} deleteBlog={deleteBlog}/>
       )}
     </div>
   )
@@ -144,18 +156,6 @@ const App = () =>
       <button type="submit">login</button>
     </form>
   )
-
-  // const createBlogForm = () => (
-  //   <div>
-  //     <h2>create new</h2>
-  //     <form onSubmit={handleCreateBlog}>
-  //       <input type="text" value={title} onChange={({ target }) => setTitle(target.value)} placeholder='title' />
-  //       <input type="text" value={author} onChange={({ target }) => setAuthor(target.value)} placeholder='author' />
-  //       <input type="text" value={url} onChange={({ target }) => setUrl(target.value)} placeholder='url' />
-  //       <button type="submit">create</button>
-  //     </form>
-  //   </div>
-  // )
 
   return (
     <>
